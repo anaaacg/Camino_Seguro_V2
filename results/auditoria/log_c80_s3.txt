@@ -1,0 +1,27 @@
+2026-11-27 12:11:41.647909: I tensorflow/core/util/port.cc:113] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING:tensorflow:From C:\Users\igorc\CaminoSeguro_V2\.venv\lib\site-packages\keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+sin external: 2698
+entrenando con ['train', 'validation', 'validation_nueva', 'test'] 2698 imagenes [152 645 266 206 847 582]
+2026-11-27 12:11:51.288140: I tensorflow/core/platform/cpu_feature_guard.cc:182] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: SSE SSE2 SSE3 SSE4.1 SSE4.2 AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING:tensorflow:From C:\Users\igorc\CaminoSeguro_V2\.venv\lib\site-packages\keras\src\backend.py:873: The name tf.get_default_graph is deprecated. Please use tf.compat.v1.get_default_graph instead.
+
+WARNING:tensorflow:From C:\Users\igorc\CaminoSeguro_V2\.venv\lib\site-packages\keras\src\layers\normalization\batch_normalization.py:979: The name tf.nn.fused_batch_norm is deprecated. Please use tf.compat.v1.nn.fused_batch_norm instead.
+
+WARNING:tensorflow:From C:\Users\igorc\CaminoSeguro_V2\.venv\lib\site-packages\keras\src\utils\tf_utils.py:492: The name tf.ragged.RaggedTensorValue is deprecated. Please use tf.compat.v1.ragged.RaggedTensorValue instead.
+
+WARNING:tensorflow:From C:\Users\igorc\CaminoSeguro_V2\.venv\lib\site-packages\keras\src\engine\base_layer_utils.py:384: The name tf.executing_eagerly_outside_functions is deprecated. Please use tf.compat.v1.executing_eagerly_outside_functions instead.
+
+  ep10 loss=0.918
+  ep20 loss=0.720
+  ep30 loss=0.629
+  ep40 loss=0.529
+  ep50 loss=0.531
+  ep60 loss=0.547
+  ep70 loss=0.471
+  ep80 loss=0.465
+train (visto en entrenamiento) {'ba': 0.743, 'acc': 0.782, 'f1': 0.763, 'peligro_a_libre': 0.027}
+validation (visto en entrenamiento) {'ba': 0.995, 'acc': 0.993, 'f1': 0.995, 'peligro_a_libre': 0.003}
+validation_nueva (visto en entrenamiento) {'ba': 0.942, 'acc': 0.929, 'f1': 0.94, 'peligro_a_libre': 0.026}
+test (visto en entrenamiento) {'ba': 0.992, 'acc': 0.988, 'f1': 0.99, 'peligro_a_libre': 0.002}

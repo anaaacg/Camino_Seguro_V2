@@ -1,0 +1,6 @@
+
+============================
+Hi, looks like you are running TensorFlow.js in Node.js. To speed things up dramatically, install our node backend, visit https://github.com/tensorflow/tfjs-node for more details. 
+============================
+modelos=5 imagenes=24 dif.max=3.58e-7 ensemble misma clase=24/24
+VERIFICACION OK

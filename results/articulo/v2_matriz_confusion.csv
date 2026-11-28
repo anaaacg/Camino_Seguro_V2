@@ -1,0 +1,7 @@
+,calle,desnivel,escalera_baja,escalera_sube,libre,obstaculo
+calle,7,1,0,0,0,0
+desnivel,0,29,3,0,1,9
+escalera_baja,1,0,17,5,0,3
+escalera_sube,0,0,0,15,0,0
+libre,0,12,10,0,41,3
+obstaculo,0,1,11,2,1,24

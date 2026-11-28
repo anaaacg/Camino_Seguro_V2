@@ -1,0 +1,31 @@
+2026-11-27 10:48:08.079702: I tensorflow/core/util/port.cc:113] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING:tensorflow:From C:\Users\igorc\CaminoSeguro_V2\.venv\lib\site-packages\keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+2026-11-27 10:48:15.901866: I tensorflow/core/platform/cpu_feature_guard.cc:182] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: SSE SSE2 SSE3 SSE4.1 SSE4.2 AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING:tensorflow:From C:\Users\igorc\CaminoSeguro_V2\.venv\lib\site-packages\keras\src\backend.py:873: The name tf.get_default_graph is deprecated. Please use tf.compat.v1.get_default_graph instead.
+
+WARNING:tensorflow:From C:\Users\igorc\CaminoSeguro_V2\.venv\lib\site-packages\keras\src\layers\pooling\max_pooling2d.py:161: The name tf.nn.max_pool is deprecated. Please use tf.nn.max_pool2d instead.
+
+WARNING:tensorflow:From C:\Users\igorc\CaminoSeguro_V2\.venv\lib\site-packages\keras\src\utils\tf_utils.py:492: The name tf.ragged.RaggedTensorValue is deprecated. Please use tf.compat.v1.ragged.RaggedTensorValue instead.
+
+fold 0 listo (94s) BA fold: 0.536
+fold 1 listo (185s) BA fold: 0.513
+fold 2 listo (278s) BA fold: 0.502
+fold 3 listo (371s) BA fold: 0.474
+WARNING:tensorflow:5 out of the last 10 calls to <function Model.make_predict_function.<locals>.predict_function at 0x000001AB66069E10> triggered tf.function retracing. Tracing is expensive and the excessive number of tracings could be due to (1) creating @tf.function repeatedly in a loop, (2) passing tensors with different shapes, (3) passing Python objects instead of tensors. For (1), please define your @tf.function outside of the loop. For (2), @tf.function has reduce_retracing=True option that can avoid unnecessary retracing. For (3), please refer to https://www.tensorflow.org/guide/function#controlling_retracing and https://www.tensorflow.org/api_docs/python/tf/function for  more details.
+fold 4 listo (434s) BA fold: 0.515
+OOF train BA: 0.518
+umbrales [0.5  0.34 0.54 0.48 0.52 0.46] | dudosas 625 de 1704 | fuertes 296
+etiqueta actual (filas) -> sugerida (columnas)
+ [[ 0 13  4 19  4 12]
+ [37  0 10 24 58 40]
+ [ 4  0  0 31  0 31]
+ [ 2  9 17  0  2 14]
+ [ 8 83  7 24  0 47]
+ [ 9 22 30 21 43  0]]
+sin_fuertes semilla 42 listo
+sin_fuertes semilla 7 listo
+sin_fuertes semilla 11 listo
+sin_fuertes {'validation': 51.5, 'validation_nueva': 37.6, 'test': 32.5} | base {'validation': 44.6, 'validation_nueva': 46.4, 'test': 34.4}
+sin_dudosas semilla 42 listo

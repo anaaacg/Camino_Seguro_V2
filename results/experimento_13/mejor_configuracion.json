@@ -1,0 +1,47 @@
+{
+    "trial": 1,
+    "config": {
+        "architecture": "cnn",
+        "img_size": 128,
+        "roi": false,
+        "activation": "relu",
+        "optimizer": "adam",
+        "lr": 0.001,
+        "dropout": 0.2,
+        "l2": 1e-05,
+        "loss": "crossentropy",
+        "erasing": false,
+        "balance": "moderado",
+        "batch_size": 16
+    },
+    "folds": [
+        {
+            "balanced": 0.5660141543860729,
+            "accuracy": 0.6126760563380281,
+            "macro_f1": 0.5726905667716974,
+            "parametros": 82454,
+            "mejor_epoca": 14
+        },
+        {
+            "balanced": 0.542457218039904,
+            "accuracy": 0.5526315789473685,
+            "macro_f1": 0.5330400653913165,
+            "parametros": 82454,
+            "mejor_epoca": 8
+        },
+        {
+            "balanced": 0.6448592025733835,
+            "accuracy": 0.6219081272084805,
+            "macro_f1": 0.6092193221139983,
+            "parametros": 82454,
+            "mejor_epoca": 25
+        }
+    ],
+    "mean": 0.5844435249997868,
+    "std": 0.053630894874241636,
+    "scores": [
+        0.5660141543860729,
+        0.542457218039904,
+        0.6448592025733835
+    ]
+}

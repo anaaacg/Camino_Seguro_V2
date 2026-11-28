@@ -1,0 +1,12 @@
+{
+  "semillas": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "preprocesado": "letterbox 128 (resize_with_pad), 0-1",
+  "pesos": "iguales",
+  "entrenado_con": "todo el material propio + externas + 14 escaleras + todos los fotogramas de videos_universidad (sin medicion independiente)"
+}

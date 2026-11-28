@@ -1,0 +1,26 @@
+== Similitud coseno (miniaturas 32x32 sin media) al vecino mas cercano en TRAIN
+train             n=1704 sim mediana=0.747 p10=0.451 frac>0.95=0.22 frac>0.90=0.33  vecino misma clase=0.67  (sim>0.95 misma clase=0.97)
+validation        n= 571 sim mediana=0.576 p10=0.462 frac>0.95=0.00 frac>0.90=0.00  vecino misma clase=0.44  (sim>0.95 misma clase=nan)
+validation_nueva  n= 113 sim mediana=0.527 p10=0.390 frac>0.95=0.00 frac>0.90=0.00  vecino misma clase=0.28  (sim>0.95 misma clase=nan)
+test              n= 665 sim mediana=0.579 p10=0.438 frac>0.95=0.00 frac>0.90=0.00  vecino misma clase=0.18  (sim>0.95 misma clase=nan)
+
+== Dentro de cada split (vecino mas cercano excluyendose a si mismo)
+validation        sim mediana=0.945 frac>0.95=0.46
+validation_nueva  sim mediana=0.525 frac>0.95=0.00
+test              sim mediana=0.947 frac>0.95=0.48
+
+== Fuga val->test (vecino en test para cada val) y nueva->train por fuente
+validation->test frac>0.95 0.005253940455341506 mediana 0.55202144
+train/original -> otras fuentes de train: sim mediana 0.532
+train/nueva -> otras fuentes de train: sim mediana 0.508
+train/external -> otras fuentes de train: sim mediana 0.526
+
+== Baselines clasicos (entrenan en train, evalua en val/nueva/test) - SOLO diagnostico
+HOG64 SVM-rbf validation: BA=50.1% acc=50.3% | validation_nueva: BA=43.7% acc=53.1% | test: BA=30.1% acc=37.7%
+miniatura32 SVM-rbf validation: BA=40.3% acc=36.8% | validation_nueva: BA=29.9% acc=37.2% | test: BA=20.3% acc=24.4%
+HOG+color SVM-rbf validation: BA=51.1% acc=51.7% | validation_nueva: BA=43.8% acc=53.1% | test: BA=27.8% acc=36.8%
+
+== Atajos: predecir clase solo con (fuente) usando prior por fuente en train
+original {0: 0.07, 1: 0.26, 2: 0.11, 3: 0.07, 4: 0.31, 5: 0.17}
+nueva {0: 0.03, 1: 0.24, 2: 0.04, 3: 0.04, 4: 0.31, 5: 0.34}
+external {0: 0.18, 1: 0.16, 2: 0.16, 3: 0.16, 4: 0.21, 5: 0.13}

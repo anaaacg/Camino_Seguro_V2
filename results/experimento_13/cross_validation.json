@@ -1,0 +1,143 @@
+[
+    {
+        "trial": 1,
+        "config": {
+            "architecture": "cnn",
+            "img_size": 128,
+            "roi": false,
+            "activation": "relu",
+            "optimizer": "adam",
+            "lr": 0.001,
+            "dropout": 0.2,
+            "l2": 1e-05,
+            "loss": "crossentropy",
+            "erasing": false,
+            "balance": "moderado",
+            "batch_size": 16
+        },
+        "folds": [
+            {
+                "balanced": 0.5660141543860729,
+                "accuracy": 0.6126760563380281,
+                "macro_f1": 0.5726905667716974,
+                "parametros": 82454,
+                "mejor_epoca": 14
+            },
+            {
+                "balanced": 0.542457218039904,
+                "accuracy": 0.5526315789473685,
+                "macro_f1": 0.5330400653913165,
+                "parametros": 82454,
+                "mejor_epoca": 8
+            },
+            {
+                "balanced": 0.6448592025733835,
+                "accuracy": 0.6219081272084805,
+                "macro_f1": 0.6092193221139983,
+                "parametros": 82454,
+                "mejor_epoca": 25
+            }
+        ],
+        "mean": 0.5844435249997868,
+        "std": 0.053630894874241636,
+        "scores": [
+            0.5660141543860729,
+            0.542457218039904,
+            0.6448592025733835
+        ]
+    },
+    {
+        "trial": 4,
+        "config": {
+            "architecture": "cnn",
+            "img_size": 160,
+            "roi": true,
+            "activation": "swish",
+            "optimizer": "adam",
+            "lr": 0.001,
+            "dropout": 0.35,
+            "l2": 1e-05,
+            "loss": "crossentropy",
+            "erasing": true,
+            "balance": "moderado",
+            "batch_size": 24
+        },
+        "folds": [
+            {
+                "balanced": 0.4520461722690888,
+                "accuracy": 0.5264084507042254,
+                "macro_f1": 0.44889563817772765,
+                "parametros": 82454,
+                "mejor_epoca": 20
+            },
+            {
+                "balanced": 0.48726968965592715,
+                "accuracy": 0.5035087719298246,
+                "macro_f1": 0.47262351695990773,
+                "parametros": 82454,
+                "mejor_epoca": 21
+            },
+            {
+                "balanced": 0.6140007318690129,
+                "accuracy": 0.6113074204946997,
+                "macro_f1": 0.5866180772032715,
+                "parametros": 82454,
+                "mejor_epoca": 14
+            }
+        ],
+        "mean": 0.5177721979313429,
+        "std": 0.0851770045383154,
+        "scores": [
+            0.4520461722690888,
+            0.48726968965592715,
+            0.6140007318690129
+        ]
+    },
+    {
+        "trial": 3,
+        "config": {
+            "architecture": "cnn",
+            "img_size": 128,
+            "roi": false,
+            "activation": "relu",
+            "optimizer": "adam",
+            "lr": 0.0003,
+            "dropout": 0.2,
+            "l2": 0.0001,
+            "loss": "crossentropy",
+            "erasing": true,
+            "balance": "completo",
+            "batch_size": 16
+        },
+        "folds": [
+            {
+                "balanced": 0.5341482707251549,
+                "accuracy": 0.5352112676056338,
+                "macro_f1": 0.5154779799769048,
+                "parametros": 82454,
+                "mejor_epoca": 25
+            },
+            {
+                "balanced": 0.5421531791676076,
+                "accuracy": 0.519298245614035,
+                "macro_f1": 0.5091146719670486,
+                "parametros": 82454,
+                "mejor_epoca": 20
+            },
+            {
+                "balanced": 0.6023509836067166,
+                "accuracy": 0.5547703180212014,
+                "macro_f1": 0.5555550368910086,
+                "parametros": 82454,
+                "mejor_epoca": 25
+            }
+        ],
+        "mean": 0.559550811166493,
+        "std": 0.03728150627962429,
+        "scores": [
+            0.5341482707251549,
+            0.5421531791676076,
+            0.6023509836067166
+        ]
+    }
+]

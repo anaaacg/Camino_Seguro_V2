@@ -1,0 +1,40 @@
+{
+  "tag": "k_s1",
+  "train_splits": [
+    "train",
+    "validation",
+    "validation_nueva",
+    "test"
+  ],
+  "epocas": 40,
+  "segundos": 224,
+  "params": 249590,
+  "train": {
+    "ba": 0.8637643099330496,
+    "acc": 0.8303990610328639,
+    "f1": 0.8299699930047012,
+    "peligro_a_libre": 0.02819548872180451,
+    "entrenado_con_este_split": true
+  },
+  "validation": {
+    "ba": 0.9905516052574876,
+    "acc": 0.9877408056042032,
+    "f1": 0.9913866298469404,
+    "peligro_a_libre": 0.011235955056179775,
+    "entrenado_con_este_split": true
+  },
+  "validation_nueva": {
+    "ba": 0.8544091710758378,
+    "acc": 0.7522123893805309,
+    "f1": 0.7934432767271954,
+    "peligro_a_libre": 0.09210526315789473,
+    "entrenado_con_este_split": true
+  },
+  "test": {
+    "ba": 0.9791436615234628,
+    "acc": 0.9714285714285714,
+    "f1": 0.9764990587140119,
+    "peligro_a_libre": 0.02619047619047619,
+    "entrenado_con_este_split": true
+  }
+}

@@ -1,0 +1,11 @@
+﻿.venv/
+__pycache__/
+*.pyc
+dataset*/
+fotos_clasificadas/
+nuevas_fotos/
+videos_frames/
+videos_universidad/
+_papelera/
+*.zip
+*.tm

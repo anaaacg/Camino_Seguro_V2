@@ -1,0 +1,151 @@
+{
+ "protocolo": "ensemble v2 (5 semillas, 40 ep) sobre clips retenidos (SOLO_TEST=1)",
+ "frames": 196,
+ "clips": 44,
+ "soporte": {
+  "calle": 8,
+  "desnivel": 42,
+  "escalera_baja": 26,
+  "escalera_sube": 15,
+  "libre": 66,
+  "obstaculo": 39
+ },
+ "metricas": {
+  "ba": 0.7426531801531802,
+  "acc": 0.6785714285714286,
+  "f1": 0.7072174386534521,
+  "peligro_a_libre": 0.01639344262295082
+ },
+ "ic95_ba_bootstrap_clips_n1000": [
+  0.593432008738617,
+  0.8329510933043606
+ ],
+ "reporte": {
+  "calle": {
+   "precision": 0.875,
+   "recall": 0.875,
+   "f1-score": 0.875,
+   "support": 8.0
+  },
+  "desnivel": {
+   "precision": 0.6744186046511628,
+   "recall": 0.6904761904761905,
+   "f1-score": 0.6823529411764706,
+   "support": 42.0
+  },
+  "escalera_baja": {
+   "precision": 0.4146341463414634,
+   "recall": 0.6538461538461539,
+   "f1-score": 0.5074626865671642,
+   "support": 26.0
+  },
+  "escalera_sube": {
+   "precision": 0.6818181818181818,
+   "recall": 1.0,
+   "f1-score": 0.8108108108108109,
+   "support": 15.0
+  },
+  "libre": {
+   "precision": 0.9534883720930233,
+   "recall": 0.6212121212121212,
+   "f1-score": 0.7522935779816514,
+   "support": 66.0
+  },
+  "obstaculo": {
+   "precision": 0.6153846153846154,
+   "recall": 0.6153846153846154,
+   "f1-score": 0.6153846153846154,
+   "support": 39.0
+  },
+  "accuracy": 0.6785714285714286,
+  "macro avg": {
+   "precision": 0.7024573200480745,
+   "recall": 0.7426531801531802,
+   "f1-score": 0.7072174386534521,
+   "support": 196.0
+  },
+  "weighted avg": {
+   "precision": 0.730936604518567,
+   "recall": 0.6785714285714286,
+   "f1-score": 0.687073426985251,
+   "support": 196.0
+  }
+ },
+ "matriz_confusion": [
+  [
+   7,
+   1,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   29,
+   3,
+   0,
+   1,
+   9
+  ],
+  [
+   1,
+   0,
+   17,
+   5,
+   0,
+   3
+  ],
+  [
+   0,
+   0,
+   0,
+   15,
+   0,
+   0
+  ],
+  [
+   0,
+   12,
+   10,
+   0,
+   41,
+   3
+  ],
+  [
+   0,
+   1,
+   11,
+   2,
+   1,
+   24
+  ]
+ ],
+ "clases": [
+  "calle",
+  "desnivel",
+  "escalera_baja",
+  "escalera_sube",
+  "libre",
+  "obstaculo"
+ ],
+ "peligro_a_libre_frames": 2,
+ "peligro_total": 122,
+ "libre_a_peligro_frames": 25,
+ "libre_total": 66,
+ "alerta_umbral_0p6": {
+  "peligros_detectados": 0.8852459016393442,
+  "falsas_alarmas_libre": 0.3333333333333333
+ },
+ "auc_peligro_vs_libre": 0.858668653750621,
+ "conf_media_aciertos": 0.613237202167511,
+ "conf_media_errores": 0.565373957157135,
+ "ba_por_semilla": [
+  0.6192071817071817,
+  0.5608863358863359,
+  0.6188589188589189,
+  0.6574675324675325,
+  0.6586122211122211
+ ],
+ "acc_por_clip_voto": 0.7045454545454546
+}

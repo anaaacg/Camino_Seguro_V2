@@ -1,0 +1,2498 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+    <meta name="theme-color" content="#edf6f1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="CaminoSeguro">
+
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+
+    <title>CaminoSeguro IA V2</title>
+
+    <script src="libs/tf.min.js"></script>
+
+    <style>
+        :root {
+            --verde: #208064;
+            --oscuro: #20443a;
+            --menta: #e0f2e9;
+            --gris: #728981;
+            --borde: #dce8e2;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: linear-gradient(
+                160deg, #e4f4ec, #f6f9f7 60%
+            );
+            color: #24443c;
+            font-family: -apple-system, BlinkMacSystemFont,
+                         "Segoe UI", sans-serif;
+        }
+
+        main {
+            max-width: 650px;
+            margin: auto;
+            padding: 22px 14px 40px;
+            padding-top: max(22px, env(safe-area-inset-top));
+            padding-bottom: max(40px, env(safe-area-inset-bottom));
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 18px 5px 25px;
+        }
+
+        .logo {
+            width: 62px;
+            height: 62px;
+            border-radius: 20px;
+        }
+
+        h1 {
+            font-size: 27px;
+            margin: 0 0 5px;
+            letter-spacing: -1px;
+        }
+
+        h2 {
+            font-size: 21px;
+            margin: 0 0 4px;
+            letter-spacing: -.5px;
+        }
+
+        .subtitulo {
+            color: var(--gris);
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        .version {
+            display: inline-block;
+            background: var(--menta);
+            color: var(--verde);
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 11px;
+            margin-top: 8px;
+        }
+
+        .advertencia {
+            background: #fff9e9;
+            border: 1px solid #eadfbc;
+            color: #75613b;
+            border-radius: 20px;
+            padding: 19px;
+            margin-bottom: 24px;
+            font-size: 15px;
+            line-height: 1.65;
+        }
+
+        .tarjeta {
+            background: white;
+            border: 1px solid var(--borde);
+            border-radius: 23px;
+            padding: 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 7px 24px #20443a09;
+        }
+
+        .seccion {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .numero {
+            width: 48px;
+            height: 48px;
+            display: grid;
+            place-items: center;
+            border-radius: 16px;
+            background: var(--menta);
+            color: var(--verde);
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .controles {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 11px;
+            margin-top: 20px;
+        }
+
+        button {
+            font: inherit;
+            font-size: 15px;
+            font-weight: 700;
+            padding: 16px 9px;
+            min-height: 55px;
+            border: 1px solid transparent;
+            border-radius: 16px;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        button:disabled {
+            opacity: .45;
+            cursor: default;
+        }
+
+        button:focus-visible, input:focus-visible {
+            outline: 3px solid #55ad91;
+            outline-offset: 3px;
+        }
+
+        .primario {
+            background: var(--verde);
+            color: white;
+        }
+
+        .secundario {
+            background: #f1f7f3;
+            color: #326657;
+            border-color: #d3e2db;
+        }
+
+        .completo {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .estado {
+            background: #eaf6ef;
+            color: var(--verde);
+            padding: 13px 14px;
+            border-radius: 13px;
+            font-size: 13px;
+            font-weight: 700;
+            margin-top: 10px;
+        }
+
+        .estado.error {
+            background: #fff3db;
+            color: #92763f;
+        }
+
+        .camara {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4/3;
+            background: #c9e5da;
+            border-radius: 19px;
+            overflow: hidden;
+        }
+
+        video {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: #102820;
+            display: none;
+        }
+
+        .camara-vacia {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            color: #346d5c;
+            text-align: center;
+        }
+
+        .persona { font-size: 60px; }
+
+        .etiqueta {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: #fffdf0;
+            color: #286d58;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 8px 12px;
+            border-radius: 9px;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .zonas-camara {
+            position: absolute;
+            display: none;
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        .zona-visual {
+            position: absolute;
+            top: 0;
+            height: 100%;
+            width: 33.3333%;
+            border: 2px dashed #ffffff80;
+        }
+
+        .zona-visual:nth-child(1) { left: 0; }
+        .zona-visual:nth-child(2) { left: 33.3333%; }
+        .zona-visual:nth-child(3) { left: 66.6666%; }
+
+        .zona-visual span {
+            display: block;
+            text-align: center;
+            margin: 42px 3px 0;
+            padding: 6px 2px;
+            border-radius: 7px;
+            font-size: 9px;
+            font-weight: 800;
+            background: #20443ac9;
+            color: white;
+        }
+
+        .zona-visual.alerta {
+            background: #e9a72f30;
+            border-color: #ffd16b;
+        }
+
+        #marcador {
+            position: absolute;
+            display: none;
+            width: 26px;
+            height: 26px;
+            border: 3px solid white;
+            background: #20806480;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 6;
+            box-shadow: 0 0 0 3px #208064;
+            pointer-events: none;
+        }
+
+        .resultado { margin-top: 20px; }
+
+        .resultado-fila {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin: 12px 0;
+        }
+
+        #prediccion {
+            color: var(--verde);
+            font-size: 23px;
+            font-weight: 800;
+        }
+
+        #confianza {
+            font-size: 21px;
+            font-weight: 700;
+            color: #467e6a;
+        }
+
+        .nota {
+            font-size: 13px;
+            color: var(--gris);
+            line-height: 1.6;
+        }
+
+        .zonas {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 7px;
+        }
+
+        .zona {
+            min-width: 0;
+            min-height: 128px;
+            border-radius: 15px;
+            border: 1px solid var(--borde);
+            background: #f1f7f3;
+            padding: 14px 5px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .zona.alerta {
+            background: #fff5df;
+            border-color: #ebd8ab;
+        }
+
+        .zona.incierta { background: #f3f4f3; }
+
+        .zona-titulo {
+            font-weight: 800;
+            color: #55796b;
+            font-size: 12px;
+        }
+
+        .zona-clase {
+            font-size: 11px;
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+        .zona-confianza {
+            font-size: 20px;
+            color: var(--verde);
+            font-weight: 800;
+        }
+
+        .interruptor {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            margin-top: 16px;
+        }
+
+        input[type="checkbox"] {
+            width: 22px;
+            height: 22px;
+            accent-color: var(--verde);
+        }
+
+        .campo {
+            margin-top: 16px;
+        }
+
+        .campo label {
+            display: block;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 14px;
+            font: inherit;
+            font-size: 16px;
+            color: var(--oscuro);
+            border: 1px solid var(--borde);
+            border-radius: 12px;
+            background: #f1f7f3;
+        }
+
+        .distancia-panel {
+            background: #eaf6ef;
+            border-radius: 17px;
+            padding: 20px;
+            text-align: center;
+            margin-top: 18px;
+        }
+
+        #distancia {
+            display: block;
+            color: var(--verde);
+            font-size: 38px;
+            font-weight: 800;
+            margin: 10px 0;
+        }
+
+        .probabilidad { margin: 17px 0; }
+
+        .probabilidad-fila {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .barra-fondo {
+            height: 10px;
+            background: #eaf1ed;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .barra {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(
+                90deg, #208064, #55b793
+            );
+            border-radius: 20px;
+            transition: width .2s;
+        }
+
+        .datos-modelo {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .dato {
+            background: #f1f7f3;
+            border-radius: 14px;
+            padding: 16px 8px;
+            text-align: center;
+        }
+
+        .dato strong {
+            display: block;
+            color: var(--verde);
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+
+        .dato span {
+            font-size: 12px;
+            color: var(--gris);
+        }
+
+        .instalacion {
+            background: #edf7f1;
+            padding: 16px;
+            border-radius: 14px;
+            line-height: 1.7;
+            color: #467363;
+            font-size: 14px;
+        }
+
+        footer {
+            color: var(--gris);
+            font-size: 12px;
+            text-align: center;
+            line-height: 1.8;
+            padding: 12px;
+        }
+
+
+        /* ---- interfaz tranquila: sin numeracion, detalles tecnicos plegados ---- */
+        .numero { display: none; }
+        details.detalles { margin: 14px 0; }
+        details.detalles > summary {
+            cursor: pointer; list-style: none; text-align: center;
+            padding: 12px; border-radius: 16px; background: #fff;
+            border: 1px solid var(--borde); color: var(--gris); font-weight: 600;
+        }
+        details.detalles[open] > summary { margin-bottom: 14px; }
+        details.detalles > summary::-webkit-details-marker { display: none; }
+        .estado { font-size: 0.85rem; }
+        #iniciar, #detener { grid-column: 1 / -1; min-height: 170px; font-size: 2.1rem; border-radius: 28px; }
+        body.enMarcha #iniciar { display: none; }      /* solo un boton grande a la vez: COMENZAR o DETENER */
+        body:not(.enMarcha) #detener { display: none; }
+        #prediccion { font-size: 1.7rem; }
+
+        @media (prefers-reduced-motion: reduce) {
+            * { transition: none !important; }
+        }
+    </style>
+</head>
+
+<body>
+<main>
+
+    <header>
+        <img class="logo" src="icon-192.png" alt="CaminoSeguro">
+
+        <div>
+            <h1>CaminoSeguro IA</h1>
+
+            <div class="subtitulo">
+                Asistente visual con inteligencia artificial
+            </div>
+
+            <span class="version">V2 · CNN PROPIA</span>
+        </div>
+    </header>
+
+    <div class="advertencia">
+        <strong>ⓘ Un prototipo para aprender y ayudar.</strong>
+        <br>
+        No reemplaza el bastón, el acompañamiento ni otras
+        ayudas de movilidad. No debe utilizarse para cruzar
+        calles ni decidir por dónde caminar.
+    </div>
+
+    <!-- 01 CONTROLES -->
+
+    <section class="tarjeta">
+        <div class="seccion">
+            <div class="numero">01</div>
+            <div>
+                <h2>Comencemos</h2>
+                <div class="subtitulo">
+                    Inteligencia artificial en tu dispositivo.
+                </div>
+            </div>
+        </div>
+
+        <div class="controles">
+            <button id="iniciar" class="primario" disabled>
+                📷 COMENZAR
+            </button>
+
+            <button id="detener" class="secundario" disabled>
+                ■ DETENER
+            </button>
+
+            <button id="voz" class="secundario"
+                    aria-pressed="true">
+                🔊 Voz activada
+            </button>
+
+            <button id="probarVoz" class="secundario">
+                ♫ Probar voz
+            </button>
+        </div>
+
+        <div class="campo">
+            <label for="altura">
+                Altura del celular sobre el suelo (m)
+            </label>
+
+            <input id="altura" type="number"
+                   min="0.3" max="2.5" step="0.05"
+                   value="1.50">
+        </div>
+
+        <div class="estado" id="estado" role="status">
+            Cargando inteligencia artificial...
+        </div>
+
+        <div class="estado" id="estadoOffline" role="status">
+            Preparando funcionamiento offline...
+        </div>
+
+        <div class="estado" id="estadoConexion">
+            Comprobando conexión...
+        </div>
+    </section>
+
+    <!-- 02 CAMARA -->
+
+    <section class="tarjeta" id="seccionCamara">
+        <div class="seccion">
+            <div class="numero">02</div>
+            <div>
+                <h2>Lo que ve CaminoSeguro</h2>
+                <div class="subtitulo">
+                    La escena observada en tiempo real.
+                </div>
+            </div>
+        </div>
+
+        <div class="camara" id="contenedorCamara">
+            <div class="etiqueta">CÁMARA</div>
+
+            <video id="video" autoplay muted playsinline></video>
+
+            <div class="camara-vacia" id="camaraVacia">
+                <div class="persona">🚶</div>
+                <strong>Cámara detenida</strong>
+                <span>Pulsa Iniciar cámara e IA</span>
+            </div>
+
+            <div class="zonas-camara" id="zonasCamara">
+                <div class="zona-visual" id="visual-0">
+                    <span>IZQUIERDA</span>
+                </div>
+                <div class="zona-visual" id="visual-1">
+                    <span>CENTRO</span>
+                </div>
+                <div class="zona-visual" id="visual-2">
+                    <span>DERECHA</span>
+                </div>
+            </div>
+
+            <div id="marcador"></div>
+        </div>
+
+        <div class="resultado">
+            <div class="subtitulo">
+                Situación general identificada
+            </div>
+
+            <div class="resultado-fila">
+                <div id="prediccion">SIN DETECCIÓN</div>
+                <div id="confianza">—</div>
+            </div>
+
+            <p class="nota" id="vistaSuelo"></p>
+
+            <p class="nota" id="ayudaCamara">
+                Clasificación general de la imagen.
+            </p>
+        </div>
+    </section>
+
+    <!-- 03-04 EXPERIMENTAL (oculto salvo ?avanzado=1): regiones y distancia no estan validadas -->
+    <div id="experimental" hidden>
+
+    <section class="tarjeta">
+        <div class="seccion">
+            <div class="numero">03</div>
+            <div>
+                <h2>Análisis del entorno</h2>
+                <div class="subtitulo">
+                    Reconocimiento experimental por regiones.
+                </div>
+            </div>
+        </div>
+
+        <div class="zonas" id="panelZonas"></div>
+
+        <label class="interruptor">
+            <input type="checkbox" id="activarZonas">
+            Activar análisis por regiones
+        </label>
+
+        <p class="nota">
+            Las regiones se clasifican independientemente.
+            No indican una dirección segura para caminar.
+        </p>
+    </section>
+
+    <!-- 04 DISTANCIAS -->
+
+    <section class="tarjeta" id="seccionDistancia">
+
+        <div class="seccion">
+            <div class="numero">04</div>
+            <div>
+                <h2>Calibración y distancia</h2>
+                <div class="subtitulo">
+                    Geometría experimental del suelo.
+                </div>
+            </div>
+        </div>
+
+        <div class="advertencia" style="margin-bottom: 10px;">
+            La medición solo es aproximada y requiere suelo
+            plano, cámara estable y calibración previa.
+            No mide automáticamente la distancia a obstáculos.
+        </div>
+
+        <button id="activarSensor"
+                class="secundario completo">
+            ◎ Activar sensor de inclinación
+        </button>
+
+        <div class="datos-modelo" style="margin-top: 12px;">
+            <div class="dato">
+                <strong id="inclinacion">—</strong>
+                <span>Ángulo beta del sensor</span>
+            </div>
+
+            <div class="dato">
+                <strong id="lateral">—</strong>
+                <span>Ángulo gamma del sensor</span>
+            </div>
+        </div>
+
+        <div class="campo">
+            <label for="distanciaReal">
+                Distancia conocida de calibración (m)
+            </label>
+
+            <input id="distanciaReal" type="number"
+                   min="0.3" max="20" step="0.1"
+                   value="2.00">
+        </div>
+
+        <div class="campo">
+            <label for="fov">
+                Campo de visión vertical aproximado (°)
+            </label>
+
+            <input id="fov" type="number"
+                   min="20" max="120" step="1"
+                   value="55">
+        </div>
+
+        <button id="calibrar" class="primario completo">
+            ◎ Calibrar cámara
+        </button>
+
+        <button id="medir" class="secundario completo" disabled>
+            📏 Seleccionar punto del suelo
+        </button>
+
+        <button id="reiniciarCalibracion"
+                class="secundario completo">
+            Reiniciar calibración
+        </button>
+
+        <div class="estado" id="estadoCalibracion">
+            Cámara sin calibrar
+        </div>
+
+        <div class="distancia-panel">
+            <div class="subtitulo">
+                Distancia horizontal estimada
+            </div>
+
+            <strong id="distancia">—</strong>
+
+            <div class="nota" id="detalleDistancia">
+                Selecciona un punto después de calibrar.
+            </div>
+        </div>
+
+        <p class="nota">
+            El sensor permite detectar cambios en la inclinación,
+            pero no mide profundidad. La calibración pierde
+            validez si cambia la posición de la cámara.
+        </p>
+    </section>
+
+    </div>
+
+    <details class="detalles">
+    <summary>Detalles técnicos</summary>
+
+    <!-- 05 PROBABILIDADES -->
+
+    <section class="tarjeta">
+        <div class="seccion">
+            <div class="numero">05</div>
+            <div>
+                <h2>¿Qué está identificando?</h2>
+                <div class="subtitulo">
+                    Probabilidades de la imagen completa.
+                </div>
+            </div>
+        </div>
+
+        <div id="probabilidades"></div>
+    </section>
+
+    <!-- 06 MODELO -->
+
+    <section class="tarjeta">
+        <div class="seccion">
+            <div class="numero">06</div>
+            <div>
+                <h2>Nuestra inteligencia artificial</h2>
+                <div class="subtitulo">
+                    Tecnología desarrollada desde cero.
+                </div>
+            </div>
+        </div>
+
+        <div class="datos-modelo">
+            <div class="dato">
+                <strong>CNN</strong>
+                <span>Arquitectura propia</span>
+            </div>
+
+            <div class="dato">
+                <strong>6</strong>
+                <span>Clases</span>
+            </div>
+
+            <div class="dato">
+                <strong id="parametros">—</strong>
+                <span>Parámetros</span>
+            </div>
+
+            <div class="dato">
+                <strong id="velocidad">—</strong>
+                <span>Procesamiento</span>
+            </div>
+
+            <div class="dato">
+                <strong id="fps">—</strong>
+                <span>Ciclos por segundo</span>
+            </div>
+
+            <div class="dato">
+                <strong id="regiones">4</strong>
+                <span>Imágenes por ciclo</span>
+            </div>
+
+            <div class="dato">
+                <strong>Local</strong>
+                <span>Procesamiento</span>
+            </div>
+
+            <div class="dato">
+                <strong id="backend">—</strong>
+                <span>Motor de ejecución</span>
+            </div>
+        </div>
+    </section>
+
+    </details>
+
+    <!-- 07 INSTALACION -->
+
+    <section class="tarjeta">
+        <div class="seccion">
+            <div class="numero">07</div>
+            <div>
+                <h2>Lleva CaminoSeguro contigo</h2>
+                <div class="subtitulo">
+                    Instalación y funcionamiento offline.
+                </div>
+            </div>
+        </div>
+
+        <div class="instalacion" id="instrucciones">
+            <strong>iPhone</strong><br>
+            Safari → Compartir → Añadir a pantalla de inicio.
+            <br><br>
+            <strong>Android</strong><br>
+            Chrome → Menú → Instalar aplicación.
+        </div>
+
+        <button id="instalar" class="primario completo"
+                style="display:none;">
+            Instalar CaminoSeguro
+        </button>
+    </section>
+
+    <footer>
+        CaminoSeguro IA V2<br>
+        Proyecto académico · Inteligencia Artificial<br>
+        CNN propia · Sin Transfer Learning<br>
+        Alcance: campus universitario<br>
+        <span id="version">Versión: comprobando…</span>
+    </footer>
+
+</main>
+
+<script>
+    if (/[?&]avanzado=1/.test(location.search)) {
+        document.getElementById("experimental").hidden = false;
+        document.getElementById("activarZonas").checked = true;
+    }
+</script>
+
+<script>
+
+    // =====================================
+    // 1. CONFIGURACION
+    // =====================================
+
+    const CONFIG = {
+        imagen: 128,
+        intervalo: 150,
+        confianzaMinima: 0.60,
+        confianzaZona: 0.65,
+        framesConfirmacion: 3,
+        suavizado: 0.45,
+        intervaloVoz: 3500,
+        // Alerta de peligro: suma de probabilidades de obstaculo + escaleras + desnivel.
+        // Con el ensemble (validacion, por fotograma): 0.60 detecta ~77-89% de peligros con ~57-60% de falsas alarmas
+        // en escenas libres; 0.50 detecta ~85-96% con mas falsas alarmas. Ajustable: index.html?umbral=0.5
+        umbralPeligro: 0.60,
+        inclinacionMin: 45,      // beta del sensor: 90 = celular vertical mirando al frente; <45 mira muy al suelo, >125 mira al cielo
+        inclinacionMax: 125,
+        ciclosInclinacion: 3,    // ciclos seguidos fuera de rango antes de avisar
+        avisoInclinacionMs: 6000,
+        framesPeligro: 2
+    };
+
+    {
+        const u = parseFloat(new URLSearchParams(location.search).get("umbral"));
+        if (u > 0.2 && u < 0.95) CONFIG.umbralPeligro = u;
+    }
+
+    const PELIGROS = ["obstaculo", "escalera_sube", "escalera_baja", "desnivel"];
+    const MODELOS_ENS = ["k_s1", "k_s2", "k_s3", "k_s4", "k_s5"];   // 5 semillas, todas entrenadas con letterbox 128
+
+    const INFO = {
+        libre: {
+            nombre: "LIBRE",
+            icono: "🚶",
+            mensaje: null
+        },
+        obstaculo: {
+            nombre: "OBSTÁCULO",
+            icono: "🚧",
+            mensaje: "Cuidado, parece un obstáculo adelante."
+        },
+        escalera_sube: {
+            nombre: "ESCALERA HACIA ARRIBA",
+            icono: "↗",
+            mensaje: "Cuidado, parece una escalera hacia arriba."
+        },
+        escalera_baja: {
+            nombre: "ESCALERA HACIA ABAJO",
+            icono: "↘",
+            mensaje: "Cuidado, parece una escalera hacia abajo."
+        },
+        desnivel: {
+            nombre: "DESNIVEL",
+            icono: "↕",
+            mensaje: "Cuidado, parece un desnivel en el suelo."
+        },
+        calle: {
+            nombre: "CALLE",
+            icono: "🛣️",
+            mensaje: "Atención, parece una calle."
+        },
+        peligro: {
+            nombre: "POSIBLE PELIGRO",
+            icono: "⚠️",
+            mensaje: "Cuidado, posible peligro adelante."
+        }
+    };
+
+    const ORDEN = [
+        "libre", "obstaculo", "escalera_sube",
+        "escalera_baja", "desnivel", "calle"
+    ];
+
+    const $ = id => document.getElementById(id);
+    const video = $("video");
+
+    let modelo = null;
+    let clases = [];
+    let stream = null;
+    let modeloListo = false;
+
+    let activo = false;
+    let iniciando = false;
+    let vozActivada = true;
+
+    let sesion = 0;
+    let temporizador = null;
+    let versionZonas = 0;
+
+    let suaves = [null, null, null, null];
+    let candidatas = [null, null, null, null];
+    let confirmaciones = [0, 0, 0, 0];
+    let confPeligro = 0;
+
+    let ultimaAlerta = null;
+    let tiempoAlerta = 0;
+    let ultimoCiclo = 0;
+
+    let eventoInstalacion = null;
+
+    // Variables de geometria
+
+    let beta = null;
+    let gamma = null;
+    let sensorActivado = false;
+    let ciclosFuera = 0;
+    let promesaSensor = Promise.resolve();
+    let fase = "inactivo";            // inactivo | posicionando | detectando
+    let enRango = 0, ultimaEvalPos = 0, ultimaInstruccion = 0, silencioHasta = 0, tPos = null;
+    const POS = { min: 70, max: 98, ciclos: 6, cadaMs: 3500, margen: 25 };   // beta objetivo (90 = vertical); ciclos de 200 ms en rango
+    let ultimoAvisoIncl = 0;
+    let tiempoSensor = 0;
+
+    let calibracion = null;
+    let modoPunto = null;
+
+    const rad = grados => grados * Math.PI / 180;
+    const deg = radianes => radianes * 180 / Math.PI;
+
+    // =====================================
+    // 2. CREAR INTERFAZ DINAMICA
+    // =====================================
+
+    function crearBarras() {
+
+        $("probabilidades").innerHTML = ORDEN.map(c => `
+
+            <div class="probabilidad">
+
+                <div class="probabilidad-fila">
+                    <span>${INFO[c].icono} ${INFO[c].nombre}</span>
+                    <span id="valor-${c}">0%</span>
+                </div>
+
+                <div class="barra-fondo">
+                    <div class="barra" id="barra-${c}"></div>
+                </div>
+
+            </div>
+
+        `).join("");
+    }
+
+    function crearZonas() {
+
+        const nombres = [
+            "← Izquierda", "↑ Centro", "Derecha →"
+        ];
+
+        $("panelZonas").innerHTML = nombres.map((n, i) => `
+
+            <div class="zona" id="zona-${i}">
+                <span class="zona-titulo">${n}</span>
+                <span class="zona-clase" id="clase-${i}">
+                    SIN DETECCIÓN
+                </span>
+                <span class="zona-confianza" id="conf-${i}">
+                    —
+                </span>
+            </div>
+
+        `).join("");
+    }
+
+    // =====================================
+    // 3. CARGAR MODELO
+    // =====================================
+
+    async function cargarModelo() {
+
+        try {
+
+            await tf.ready();
+
+            const redes = {};
+
+            for (const n of MODELOS_ENS) {
+                redes[n] = await tf.loadLayersModel(
+                    "./modelo_web/campus/" + n + "/model.json"
+                );
+            }
+
+            // Ensemble de pesos iguales (5 semillas). La imagen general usa letterbox (como en el
+            // entrenamiento); las franjas opcionales (zonas, experimentales) usan la imagen estirada.
+            const promedio = entrada => tf.div(
+                MODELOS_ENS.map(n => redes[n].predict(entrada))
+                    .reduce((a, b) => tf.add(a, b)),
+                MODELOS_ENS.length
+            );
+
+            modelo = {
+                outputs: [{ shape: [null, 6] }],
+                countParams: () => MODELOS_ENS.reduce(
+                    (s, n) => s + redes[n].countParams(), 0
+                ),
+                predict: ent => {
+                    const general = promedio(ent.pad);
+                    const n = ent.estirada.shape[0];
+                    if (n === 1) return general;
+                    const franjas = promedio(
+                        ent.estirada.slice([1, 0, 0, 0], [n - 1, 128, 128, 3])
+                    );
+                    return tf.concat([general, franjas], 0);
+                }
+            };
+
+            const respuesta = await fetch(
+                "./modelo_web/campus/classes.json"
+            );
+
+            if (!respuesta.ok) {
+                throw new Error("No se encontraron las clases");
+            }
+
+            clases = await respuesta.json();
+
+            if (
+                !Array.isArray(clases) ||
+                clases.length !== 6 ||
+                new Set(clases).size !== 6 ||
+                clases.some(c => !ORDEN.includes(c))
+            ) {
+                throw new Error("Clases incompatibles");
+            }
+
+            const forma = modelo.outputs[0].shape;
+
+            if (forma[forma.length - 1] !== clases.length) {
+                throw new Error("Salida incompatible");
+            }
+
+            tf.tidy(() => {
+
+                const x = tf.zeros([1,128,128,3]);
+
+                modelo.predict({ estirada: x, pad: x }).dataSync();
+
+            });
+
+            $("parametros").textContent =
+                modelo.countParams().toLocaleString("es");
+
+            $("backend").textContent =
+                tf.getBackend().toUpperCase();
+
+            modeloListo = true;
+
+            $("iniciar").disabled = false;
+
+            $("estado").textContent =
+                "Listo para comenzar";
+
+        } catch (e) {
+
+            $("estado").textContent =
+                "Error de IA: " + e.message;
+
+            $("estado").classList.add("error");
+
+            console.error(e);
+        }
+    }
+
+    // =====================================
+    // 4. VOZ
+    // =====================================
+
+    function hablar(texto, forzar = false) {
+
+        if (!vozActivada && !forzar) return;
+
+        if (!("speechSynthesis" in window)) return;
+
+        speechSynthesis.cancel();
+
+        const mensaje =
+            new SpeechSynthesisUtterance(texto);
+
+        mensaje.lang = "es-ES";
+        mensaje.rate = 1.05;
+        mensaje.volume = 1;
+
+        const vozLocal = speechSynthesis.getVoices().find(
+            v => v.lang.startsWith("es") && v.localService
+        );
+
+        if (vozLocal) mensaje.voice = vozLocal;
+
+        speechSynthesis.speak(mensaje);
+    }
+
+    function generarAlerta(clase) {
+
+        if (!vozActivada) return;
+
+        const mensaje = INFO[clase].mensaje;
+
+        if (!mensaje) {
+            ultimaAlerta = null;
+            return;
+        }
+
+        const ahora = performance.now();
+        const transcurrido = ahora - tiempoAlerta;
+
+        if (
+            ultimaAlerta === null ||
+            (ultimaAlerta !== clase && transcurrido >= 900) ||
+            transcurrido >= CONFIG.intervaloVoz
+        ) {
+
+            hablar(mensaje);
+
+            ultimaAlerta = clase;
+            tiempoAlerta = ahora;
+        }
+    }
+
+    // =====================================
+    // 5. GEOMETRIA DE LA IMAGEN MOSTRADA
+    // =====================================
+
+    function rectanguloVideo() {
+
+        if (!video.videoWidth || !video.videoHeight) {
+            return null;
+        }
+
+        const caja = $("contenedorCamara")
+            .getBoundingClientRect();
+
+        const escala = Math.min(
+            caja.width / video.videoWidth,
+            caja.height / video.videoHeight
+        );
+
+        const ancho = video.videoWidth * escala;
+        const alto = video.videoHeight * escala;
+
+        return {
+            x: caja.left + (caja.width - ancho) / 2,
+            y: caja.top + (caja.height - alto) / 2,
+            ancho,
+            alto,
+            izquierda: (caja.width - ancho) / 2,
+            arriba: (caja.height - alto) / 2
+        };
+    }
+
+    function ajustarZonas() {
+
+        const r = rectanguloVideo();
+
+        if (!r) return;
+
+        const z = $("zonasCamara");
+
+        z.style.width = r.ancho + "px";
+        z.style.height = r.alto + "px";
+        z.style.left = r.izquierda + "px";
+        z.style.top = r.arriba + "px";
+    }
+
+    window.addEventListener("resize", () => {
+
+        ajustarZonas();
+
+        if (calibracion) {
+            invalidarCalibracion(
+                "Cambió la orientación o el tamaño de la pantalla."
+            );
+        }
+    });
+
+    video.addEventListener("loadedmetadata", ajustarZonas);
+
+    // =====================================
+    // 6. CAMARA
+    // =====================================
+
+    async function iniciarCamara() {
+
+        if (activo || iniciando || !modeloListo) return;
+
+        iniciando = true;
+        $("iniciar").disabled = true;
+        $("detener").disabled = false;               // permite cancelar aunque la camara tarde en responder
+        document.body.classList.add("enMarcha");
+
+        const id = ++sesion;
+
+        try {
+
+            if (!navigator.mediaDevices?.getUserMedia) {
+                throw new Error("Se necesita HTTPS o localhost");
+            }
+
+            $("estado").textContent =
+                "Solicitando acceso a la cámara...";
+
+            const nuevo = await navigator.mediaDevices
+                .getUserMedia({
+                    video: {
+                        facingMode: { ideal: "environment" },
+                        width: { ideal: 640 },
+                        height: { ideal: 480 }
+                    },
+                    audio: false
+                });
+
+            if (id !== sesion) {
+                nuevo.getTracks().forEach(t => t.stop());
+                return;
+            }
+
+            stream = nuevo;
+
+            video.srcObject = stream;
+            video.style.display = "block";
+
+            await video.play();
+
+            if (id !== sesion) return;
+
+            activo = true;
+
+            $("camaraVacia").style.display = "none";
+            $("detener").disabled = false;
+
+            $("estado").classList.remove("error");
+
+            $("estado").textContent =
+                "Cámara e inteligencia artificial activadas";
+
+            suaves = [null,null,null,null];
+            candidatas = [null,null,null,null];
+            confirmaciones = [0,0,0,0];
+            confPeligro = 0;
+
+            ultimaAlerta = null;
+            tiempoAlerta = 0;
+            ultimoCiclo = 0;
+
+            actualizarModoZonas();
+            ajustarZonas();
+
+            await promesaSensor;                          // espera el permiso del sensor (iOS) sin bloquear la camara
+            if (id !== sesion) return;
+            iniciarPosicionamiento();
+            analizar(id);
+
+        } catch (e) {
+
+            if (id === sesion) {
+
+                detenerCamara();
+
+                $("estado").textContent =
+                    "Error de cámara: " + e.message;
+
+                $("estado").classList.add("error");
+            }
+
+        } finally {
+
+            if (id === sesion) {
+                iniciando = false;
+                $("iniciar").disabled = activo;
+            }
+        }
+    }
+
+    function detenerCamara() {
+
+        fase = "inactivo";
+        document.body.classList.remove("enMarcha");
+        clearTimeout(tPos);
+        CONFIG.inclinacionMin = 45;
+        CONFIG.inclinacionMax = 125;
+        activo = false;
+        iniciando = false;
+
+        sesion++;
+
+        clearTimeout(temporizador);
+
+        if (stream) {
+            stream.getTracks().forEach(t => t.stop());
+            stream = null;
+        }
+
+        video.pause();
+        video.srcObject = null;
+        video.style.display = "none";
+
+        $("camaraVacia").style.display = "flex";
+        $("zonasCamara").style.display = "none";
+
+        $("iniciar").disabled = !modeloListo;
+        $("detener").disabled = true;
+
+        $("prediccion").textContent = "SIN DETECCIÓN";
+        $("confianza").textContent = "—";
+        $("velocidad").textContent = "—";
+        $("fps").textContent = "—";
+
+        $("estado").textContent = "Cámara detenida";
+
+        if ("speechSynthesis" in window) {
+            speechSynthesis.cancel();
+        }
+
+        crearBarras();
+        limpiarZonas();
+
+        invalidarCalibracion("Cámara detenida. Calibra nuevamente.");
+    }
+
+    // =====================================
+    // 7. PREPROCESAMIENTO CNN
+    // =====================================
+
+    // El fotograma se reduce primero con el canvas del navegador (suavizado de calidad alta)
+    // para evitar aliasing al pasar de ~1280x720 a 128x128 (en entrenamiento se uso antialias).
+    const lienzo = document.createElement("canvas");
+    const ctxLienzo = lienzo.getContext("2d", { willReadFrequently: true });
+
+    function capturarFotograma() {
+
+        const vw = video.videoWidth;
+        const vh = video.videoHeight;
+        const e = 256 / Math.max(vw, vh);
+
+        lienzo.width = Math.max(1, Math.round(vw * e));
+        lienzo.height = Math.max(1, Math.round(vh * e));
+
+        ctxLienzo.imageSmoothingEnabled = true;
+        ctxLienzo.imageSmoothingQuality = "high";
+        ctxLienzo.drawImage(video, 0, 0, lienzo.width, lienzo.height);
+
+        return tf.browser.fromPixels(lienzo, 3).toFloat();
+    }
+
+    // Equivale a tf.image.resize_with_pad (relleno negro) usado al entrenar el experimento 12.
+    function conBarras(imagen) {
+
+        const h = imagen.shape[0];
+        const w = imagen.shape[1];
+        const e = 128 / Math.max(h, w);
+        const nh = Math.max(1, Math.round(h * e));
+        const nw = Math.max(1, Math.round(w * e));
+        const arriba = Math.floor((128 - nh) / 2);
+        const izq = Math.floor((128 - nw) / 2);
+
+        return tf.image
+            .resizeBilinear(imagen, [nh, nw], false, true)
+            .pad([[arriba, 128 - nh - arriba], [izq, 128 - nw - izq], [0, 0]])
+            .div(255)
+            .expandDims(0);
+    }
+
+    function prepararImagenes(usarZonas) {
+
+        const imagen = capturarFotograma();
+
+        const pad = conBarras(imagen);
+
+        const completa = tf.image.resizeBilinear(
+            imagen, [128,128], false, true
+        ).div(255).expandDims(0);
+
+        if (!usarZonas) return { estirada: completa, pad };
+
+        const cajas = tf.tensor2d([
+            [0, 0, 1, 1/3],
+            [0, 1/3, 1, 2/3],
+            [0, 2/3, 1, 1]
+        ]);
+
+        const indices = tf.tensor1d(
+            [0,0,0], "int32"
+        );
+
+        const recortes = tf.image.cropAndResize(
+            imagen.expandDims(0),
+            cajas,
+            indices,
+            [128,128]
+        ).div(255);
+
+        return { estirada: tf.concat([completa, recortes], 0), pad };
+    }
+
+    // =====================================
+    // 8. INFERENCIA
+    // =====================================
+
+    async function analizar(id) {
+
+        if (!activo || id !== sesion) return;
+
+        let salida = null;
+
+        try {
+
+            if (video.readyState >= 2) {
+
+                const inicio = performance.now();
+
+                const usarZonas = $("activarZonas").checked;
+
+                const version = versionZonas;
+
+                salida = tf.tidy(() => {
+                    return modelo.predict(
+                        prepararImagenes(usarZonas)
+                    );
+                });
+
+                const resultados = await salida.array();
+
+                if (!activo || id !== sesion) return;
+
+                const ahora = performance.now();
+
+                $("velocidad").textContent =
+                    Math.round(ahora - inicio) + " ms";
+
+                if (ultimoCiclo > 0) {
+                    $("fps").textContent = (
+                        1000 / (ahora - ultimoCiclo)
+                    ).toFixed(1);
+                }
+
+                ultimoCiclo = ahora;
+
+                procesarGeneral(resultados[0]);
+
+                if (
+                    usarZonas &&
+                    $("activarZonas").checked &&
+                    version === versionZonas
+                ) {
+
+                    for (let i = 0; i < 3; i++) {
+                        procesarZona(i, resultados[i+1]);
+                    }
+                }
+            }
+
+        } catch (e) {
+
+            if (id === sesion) {
+
+                detenerCamara();
+
+                $("estado").textContent =
+                    "Error de predicción: " + e.message;
+
+                $("estado").classList.add("error");
+            }
+
+            return;
+
+        } finally {
+
+            if (salida) salida.dispose();
+        }
+
+        if (activo && id === sesion) {
+            temporizador = setTimeout(
+                () => analizar(id),
+                CONFIG.intervalo
+            );
+        }
+    }
+
+    // =====================================
+    // 9. INTERPRETAR PREDICCIONES
+    // =====================================
+
+    function interpretar(datos, region, umbral) {
+
+        if (!suaves[region]) {
+
+            suaves[region] = [...datos];
+
+        } else {
+
+            suaves[region] = suaves[region].map(
+                (v,i) =>
+                    v * (1-CONFIG.suavizado) +
+                    datos[i] * CONFIG.suavizado
+            );
+        }
+
+        const valores = suaves[region];
+        const confianza = Math.max(...valores);
+        const clase = clases[valores.indexOf(confianza)];
+
+        if (confianza < umbral) {
+
+            candidatas[region] = null;
+            confirmaciones[region] = 0;
+
+        } else if (candidatas[region] === clase) {
+
+            confirmaciones[region]++;
+
+        } else {
+
+            candidatas[region] = clase;
+            confirmaciones[region] = 1;
+        }
+
+        return {
+            clase,
+            confianza,
+            valores,
+            estable:
+                confirmaciones[region] >=
+                CONFIG.framesConfirmacion
+        };
+    }
+
+    // Guia de inclinacion: el modelo se entreno con la camara al frente; si el celular apunta muy al suelo o al cielo
+    // (o esta plano) no se emiten clasificaciones y se indica por voz como corregirlo. Sin sensor o en horizontal no actua.
+    function guiaInclinacion() {
+        if (!sensorActivado || beta === null || performance.now() - tiempoSensor > 1500 || Math.abs(gamma) > 60) {
+            ciclosFuera = 0;
+            return null;
+        }
+        const fuera = beta < CONFIG.inclinacionMin || beta > CONFIG.inclinacionMax;
+        ciclosFuera = fuera ? ciclosFuera + 1 : 0;
+        if (ciclosFuera < CONFIG.ciclosInclinacion) return null;
+        return beta < CONFIG.inclinacionMin
+            ? "Apunta la cámara más arriba, al frente"
+            : "Apunta la cámara más abajo, al frente";
+    }
+
+    // ---- Posicionamiento inicial: guia por voz hasta que la camara queda bien orientada; luego fija ese angulo como referencia ----
+    function distanciaSuelo(b) {
+        const h = parseFloat($("altura").value) || 1.5, fov = parseFloat($("fov").value) || 55;
+        const ang = (90 - b) + fov / 2;
+        return ang > 1 ? Math.min(h / Math.tan(ang * Math.PI / 180), 99) : null;
+    }
+
+    function iniciarPosicionamiento() {
+        clearTimeout(tPos);
+        enRango = 0;
+        if (!sensorActivado) { empezarDeteccion(null); return; }
+        fase = "posicionando";
+        ultimaInstruccion = performance.now() + 4000;   // deja terminar la explicacion inicial
+        $("prediccion").textContent = "AJUSTA LA CÁMARA";
+        hablar("Sostén el celular en vertical, a la altura del pecho, con la cámara hacia delante. Inclínalo despacio y te guiaré.");
+        tPos = setTimeout(() => {
+            if (fase === "posicionando" && beta === null) empezarDeteccion(null);
+        }, 4000);
+    }
+
+    function evaluarPosicion() {
+        if (fase !== "posicionando" || beta === null) return;
+        const t = performance.now();
+        if (t - ultimaEvalPos < 200) return;
+        ultimaEvalPos = t;
+        if (Math.abs(gamma) > 60) {
+            enRango = 0;
+            if (t - ultimaInstruccion > POS.cadaMs) { ultimaInstruccion = t; hablar("Pon el celular en vertical"); }
+            return;
+        }
+        if (beta >= POS.min && beta <= POS.max) {
+            if (++enRango >= POS.ciclos) empezarDeteccion(beta);
+            return;
+        }
+        enRango = 0;
+        if (t - ultimaInstruccion > POS.cadaMs) {
+            ultimaInstruccion = t;
+            hablar(beta < POS.min ? "Apunta la cámara un poco más arriba" : "Apunta la cámara un poco más abajo");
+        }
+    }
+
+    function empezarDeteccion(ref) {
+        clearTimeout(tPos);
+        fase = "detectando";
+        ciclosFuera = 0;
+        let msg;
+        if (ref === null) {
+            msg = "No pude leer la inclinación. Empiezo a detectar el camino.";
+        } else {
+            CONFIG.inclinacionMin = ref - POS.margen;
+            CONFIG.inclinacionMax = ref + POS.margen;
+            const d = distanciaSuelo(ref);
+            msg = "Cámara bien posicionada." +
+                (d ? " Ves el suelo desde unos " + d.toFixed(1).replace(".", ",") + " metros." : "") +
+                " Empiezo a detectar el camino.";
+        }
+        if (navigator.vibrate) navigator.vibrate([150, 80, 150]);
+        $("prediccion").textContent = "CÁMARA LISTA";
+        silencioHasta = performance.now() + 6000;
+        hablar(msg);
+    }
+
+    function procesarGeneral(datos) {
+
+        if (fase === "posicionando" || performance.now() < silencioHasta) return;
+
+        const guia = guiaInclinacion();
+
+        if (guia) {
+            confPeligro = 0;
+            $("prediccion").textContent = "APUNTA AL FRENTE";
+            $("confianza").textContent = "—";
+            if (performance.now() - ultimoAvisoIncl > CONFIG.avisoInclinacionMs) {
+                ultimoAvisoIncl = performance.now();
+                hablar(guia);
+            }
+            return;
+        }
+
+        const r = interpretar(
+            datos, 0, CONFIG.confianzaMinima
+        );
+
+        clases.forEach((c,i) => {
+
+            const p = r.valores[i] * 100;
+
+            $("valor-" + c).textContent =
+                p.toFixed(1) + "%";
+
+            $("barra-" + c).style.width = p + "%";
+        });
+
+        $("confianza").textContent =
+            (r.confianza*100).toFixed(0) + "%";
+
+        // Prioridad a peligros: la suma de probabilidades de las 4 clases peligrosas
+        // dispara la alerta aunque ninguna clase individual supere la confianza minima.
+        const pPeligro = PELIGROS.reduce(
+            (s, c) => s + r.valores[clases.indexOf(c)], 0
+        );
+
+        confPeligro = pPeligro >= CONFIG.umbralPeligro
+            ? confPeligro + 1
+            : 0;
+
+        if (confPeligro >= CONFIG.framesPeligro) {
+
+            const tipo = PELIGROS.reduce((a, b) =>
+                r.valores[clases.indexOf(a)] >=
+                r.valores[clases.indexOf(b)] ? a : b
+            );
+
+            const claro =
+                r.valores[clases.indexOf(tipo)] >= 0.35;
+
+            const clave = claro ? tipo : "peligro";
+
+            $("prediccion").textContent = INFO[clave].nombre;
+
+            generarAlerta(clave);
+
+            return;
+        }
+
+        if (!r.estable) {
+
+            $("prediccion").textContent =
+                "SIN ALERTA (INCIERTO)";
+
+            return;
+        }
+
+        $("prediccion").textContent =
+            r.clase === "libre"
+                ? "SIN PELIGRO DETECTADO"
+                : INFO[r.clase].nombre;
+
+        generarAlerta(r.clase);
+    }
+
+    function procesarZona(i, datos) {
+
+        const r = interpretar(
+            datos, i+1, CONFIG.confianzaZona
+        );
+
+        const caja = $("zona-" + i);
+        const visual = $("visual-" + i);
+
+        caja.className = "zona";
+        visual.className = "zona-visual";
+
+        $("conf-" + i).textContent =
+            (r.confianza*100).toFixed(0) + "%";
+
+        if (!r.estable) {
+
+            $("clase-" + i).textContent = "INCIERTO";
+            caja.classList.add("incierta");
+
+            return;
+        }
+
+        $("clase-" + i).textContent =
+            r.clase === "libre"
+                ? "POSIBLE LIBRE"
+                : INFO[r.clase].nombre;
+
+        if (r.clase !== "libre") {
+
+            caja.classList.add("alerta");
+            visual.classList.add("alerta");
+        }
+    }
+
+    function limpiarZonas() {
+
+        for (let i = 0; i < 3; i++) {
+
+            $("zona-" + i).className = "zona";
+            $("visual-" + i).className = "zona-visual";
+
+            $("clase-" + i).textContent =
+                "SIN DETECCIÓN";
+
+            $("conf-" + i).textContent = "—";
+
+            suaves[i+1] = null;
+            candidatas[i+1] = null;
+            confirmaciones[i+1] = 0;
+        }
+    }
+
+    function actualizarModoZonas() {
+
+        versionZonas++;
+
+        const usar = $("activarZonas").checked;
+
+        $("regiones").textContent = usar ? "4" : "1";
+
+        $("zonasCamara").style.display =
+            usar && activo ? "block" : "none";
+
+        limpiarZonas();
+        ajustarZonas();
+
+        if (!usar) {
+
+            for (let i = 0; i < 3; i++) {
+                $("clase-" + i).textContent = "DESACTIVADO";
+            }
+        }
+    }
+
+    // =====================================
+    // 10. SENSORES DEL CELULAR
+    // =====================================
+
+    // Cuanto suelo ve la camara: el borde inferior de la imagen mira al suelo con un angulo (inclinacion + mitad del campo de vision);
+    // d = altura / tan(angulo). NO es la distancia a un obstaculo: es hasta donde empieza a verse el suelo (lo mas cercano queda fuera).
+    let ultimaVistaSuelo = 0;
+    function actualizarVistaSuelo() {
+        const el = $("vistaSuelo");
+        if (!el || !sensorActivado || beta === null || Math.abs(gamma) > 60) return;
+        const ahora = performance.now();
+        if (ahora - ultimaVistaSuelo < 300) return;
+        ultimaVistaSuelo = ahora;
+        const h = parseFloat($("altura").value), fov = parseFloat($("fov").value) || 55;
+        if (!(h > 0.3 && h < 2.5)) { el.textContent = ""; return; }
+        const bajada = 90 - beta;                       // grados bajo el horizonte del centro de la imagen
+        const ang = bajada + fov / 2;                   // angulo del borde inferior
+        el.textContent = ang <= 1
+            ? "La cámara no ve el suelo."
+            : "Con esta postura ves el suelo desde unos " + Math.min(h / Math.tan(ang * Math.PI / 180), 99).toFixed(1) + " m.";
+    }
+
+    function recibirOrientacion(e) {
+
+        if (e.beta === null || e.gamma === null) return;
+
+        beta = e.beta;
+        gamma = e.gamma;
+
+        tiempoSensor = performance.now();
+        actualizarVistaSuelo();
+        evaluarPosicion();
+
+        $("inclinacion").textContent =
+            beta.toFixed(1) + "°";
+
+        $("lateral").textContent =
+            gamma.toFixed(1) + "°";
+
+        if (calibracion) {
+
+            const cambioBeta =
+                Math.abs(beta - calibracion.beta);
+
+            const cambioGamma =
+                Math.abs(gamma - calibracion.gamma);
+
+            if (cambioBeta > 3 || cambioGamma > 3) {
+
+                invalidarCalibracion(
+                    "Cambió la inclinación. Calibra nuevamente."
+                );
+            }
+        }
+    }
+
+    async function activarSensor() {
+
+        try {
+
+            if (!window.DeviceOrientationEvent) {
+                throw new Error("Sensor no disponible");
+            }
+
+            if (
+                typeof DeviceOrientationEvent
+                    .requestPermission === "function"
+            ) {
+
+                const permiso =
+                    await DeviceOrientationEvent
+                        .requestPermission();
+
+                if (permiso !== "granted") {
+                    throw new Error("Permiso denegado");
+                }
+            }
+
+            window.addEventListener(
+                "deviceorientation",
+                recibirOrientacion
+            );
+
+            sensorActivado = true;
+
+            $("activarSensor").textContent =
+                "✓ Sensor activado";
+
+            $("estadoCalibracion").textContent =
+                "Esperando datos de inclinación...";
+
+            $("activarSensor").disabled = true;
+
+        } catch (e) {
+
+            $("estadoCalibracion").textContent =
+                "Sensor: " + e.message;
+        }
+    }
+
+    function sensorDisponible() {
+
+        return sensorActivado &&
+               beta !== null &&
+               gamma !== null &&
+               performance.now() - tiempoSensor < 2000;
+    }
+
+    // =====================================
+    // 11. CALIBRACION GEOMETRICA
+    // =====================================
+
+    function invalidarCalibracion(mensaje) {
+
+        calibracion = null;
+        modoPunto = null;
+
+        $("medir").disabled = true;
+
+        $("distancia").textContent = "—";
+
+        $("detalleDistancia").textContent =
+            "Se necesita una calibración válida.";
+
+        $("estadoCalibracion").textContent = mensaje;
+
+        $("marcador").style.display = "none";
+
+        $("ayudaCamara").textContent =
+            "Clasificación general de la imagen.";
+    }
+
+    function comenzarCalibracion() {
+
+        if (!activo) {
+
+            $("estadoCalibracion").textContent =
+                "Primero inicia la cámara.";
+
+            return;
+        }
+
+        if (!sensorDisponible()) {
+
+            $("estadoCalibracion").textContent =
+                "Activa el sensor y espera sus datos.";
+
+            return;
+        }
+
+        if (Math.abs(gamma) > 5) {
+
+            $("estadoCalibracion").textContent =
+                "Sostén el celular vertical, sin inclinarlo hacia los lados.";
+
+            return;
+        }
+
+        const h = Number($("altura").value);
+        const d = Number($("distanciaReal").value);
+        const fov = Number($("fov").value);
+
+        if (
+            !Number.isFinite(h) || h < 0.3 || h > 2.5 ||
+            !Number.isFinite(d) || d < 0.3 || d > 20 ||
+            !Number.isFinite(fov) || fov < 20 || fov > 120
+        ) {
+
+            $("estadoCalibracion").textContent =
+                "Revisa los valores de calibración.";
+
+            return;
+        }
+
+        invalidarCalibracion("Selecciona el punto conocido.");
+
+        modoPunto = "calibrar";
+
+        $("ayudaCamara").textContent =
+            "Toca el punto del suelo que está a " +
+            d.toFixed(2) + " metros de la cámara, " +
+            "cerca del centro horizontal de la imagen.";
+
+        $("seccionCamara").scrollIntoView({
+            behavior: "smooth"
+        });
+    }
+
+    function anguloPixel(y, fov) {
+
+        // Coordenada normalizada:
+        // y = 0 arriba, y = 1 abajo.
+
+        return Math.atan(
+            (2*y - 1) * Math.tan(rad(fov)/2)
+        );
+    }
+
+    function calibrarPunto(x, y) {
+
+        if (!sensorDisponible()) {
+            invalidarCalibracion("Sensor no disponible.");
+            return;
+        }
+
+        if (Math.abs(gamma) > 5) {
+            invalidarCalibracion("Celular inclinado lateralmente.");
+            return;
+        }
+
+        if (Math.abs(x - 0.5) > 0.12) {
+
+            $("ayudaCamara").textContent =
+                "Selecciona un punto más cercano al centro horizontal.";
+
+            return;
+        }
+
+        const h = Number($("altura").value);
+        const d = Number($("distanciaReal").value);
+        const fov = Number($("fov").value);
+
+        // Angulo real hacia el punto conocido.
+
+        const theta = Math.atan(h/d);
+
+        // Angulo del pixel respecto al eje optico.
+
+        const desplazamiento = anguloPixel(y, fov);
+
+        // Inclinacion del eje optico estimada.
+
+        const pitch = theta - desplazamiento;
+
+        calibracion = {
+            altura: h,
+            fov: fov,
+            pitch: pitch,
+            beta: beta,
+            gamma: gamma,
+            ancho: video.videoWidth,
+            alto: video.videoHeight
+        };
+
+        modoPunto = null;
+
+        $("medir").disabled = false;
+
+        $("estadoCalibracion").textContent =
+            "✓ Calibración realizada";
+
+        $("detalleDistancia").textContent =
+            "Inclinación geométrica estimada: " +
+            deg(pitch).toFixed(1) + "°";
+
+        $("ayudaCamara").textContent =
+            "Calibración realizada. Conserva la misma posición.";
+
+        $("seccionDistancia").scrollIntoView({
+            behavior: "smooth"
+        });
+    }
+
+    // =====================================
+    // 12. MEDICION DE DISTANCIAS
+    // =====================================
+
+    function comenzarMedicion() {
+
+        if (!activo || !calibracion) return;
+
+        if (!sensorDisponible()) {
+
+            invalidarCalibracion(
+                "No hay datos recientes del sensor."
+            );
+
+            return;
+        }
+
+        modoPunto = "medir";
+
+        $("ayudaCamara").textContent =
+            "Toca un punto del suelo cerca del centro " +
+            "horizontal, sin cambiar la posición del celular.";
+
+        $("seccionCamara").scrollIntoView({
+            behavior: "smooth"
+        });
+    }
+
+    function medirPunto(x,y) {
+
+        if (!calibracion || !sensorDisponible()) {
+
+            invalidarCalibracion(
+                "Calibración o sensor no disponible."
+            );
+
+            return;
+        }
+
+        if (
+            Math.abs(beta - calibracion.beta) > 3 ||
+            Math.abs(gamma - calibracion.gamma) > 3 ||
+            video.videoWidth !== calibracion.ancho ||
+            video.videoHeight !== calibracion.alto
+        ) {
+
+            invalidarCalibracion(
+                "Cambió la cámara. Calibra nuevamente."
+            );
+
+            return;
+        }
+
+        if (Math.abs(x - 0.5) > 0.12) {
+
+            $("ayudaCamara").textContent =
+                "Selecciona un punto más cercano al centro.";
+
+            return;
+        }
+
+        const angulo = calibracion.pitch +
+            anguloPixel(y, calibracion.fov);
+
+        if (angulo <= rad(5) || angulo >= rad(85)) {
+
+            $("distancia").textContent = "—";
+
+            $("detalleDistancia").textContent =
+                "Punto fuera del rango geométrico admitido.";
+
+        } else {
+
+            const distancia =
+                calibracion.altura / Math.tan(angulo);
+
+            if (distancia < 0.3 || distancia > 20) {
+
+                $("distancia").textContent = "—";
+
+                $("detalleDistancia").textContent =
+                    "Estimación fuera del rango experimental.";
+
+            } else {
+
+                $("distancia").textContent =
+                    "≈ " + distancia.toFixed(2) + " m";
+
+                $("detalleDistancia").textContent =
+                    "Distancia horizontal aproximada al punto " +
+                    "seleccionado sobre suelo plano.";
+            }
+        }
+
+        modoPunto = null;
+
+        $("ayudaCamara").textContent =
+            "Medición experimental finalizada.";
+
+        $("seccionDistancia").scrollIntoView({
+            behavior: "smooth"
+        });
+    }
+
+    // =====================================
+    // 13. SELECCIONAR PUNTO EN LA CAMARA
+    // =====================================
+
+    $("contenedorCamara").addEventListener("click", e => {
+
+        if (!activo || !modoPunto) return;
+
+        const r = rectanguloVideo();
+
+        if (!r) return;
+
+        const x = (e.clientX - r.x) / r.ancho;
+        const y = (e.clientY - r.y) / r.alto;
+
+        // Ignorar las bandas negras del video.
+
+        if (x < 0 || x > 1 || y < 0 || y > 1) {
+            return;
+        }
+
+        const caja = $("contenedorCamara")
+            .getBoundingClientRect();
+
+        $("marcador").style.left =
+            e.clientX - caja.left + "px";
+
+        $("marcador").style.top =
+            e.clientY - caja.top + "px";
+
+        $("marcador").style.display = "block";
+
+        if (modoPunto === "calibrar") {
+
+            calibrarPunto(x,y);
+
+        } else if (modoPunto === "medir") {
+
+            medirPunto(x,y);
+        }
+    });
+
+    // =====================================
+    // 14. CONEXION Y MODO OFFLINE
+    // =====================================
+
+    function actualizarConexion() {
+
+        $("estadoConexion").textContent =
+            navigator.onLine
+                ? "Conexión de red disponible"
+                : "Sin conexión · Procesamiento local";
+    }
+
+    async function prepararOffline() {
+
+        try {
+
+            if (
+                !("serviceWorker" in navigator) ||
+                !("caches" in window)
+            ) {
+                throw new Error("Modo offline no disponible");
+            }
+
+            const registro =
+                await navigator.serviceWorker.register(
+                    "./sw.js"
+                );
+
+            if (navigator.onLine) {
+                registro.update().catch(console.error);
+            }
+
+            await Promise.race([
+
+                navigator.serviceWorker.ready,
+
+                new Promise((_,reject) => {
+
+                    setTimeout(() => reject(
+                        new Error("Instalación pendiente")
+                    ), 30000);
+                })
+            ]);
+
+            // el nombre del cache se lee del service worker activo (evita desfases al subir de version)
+            const nombres = (await caches.keys()).filter(k => k.startsWith("caminoseguro-v2-")).sort();
+            if (!nombres.length) {
+                $("estadoOffline").textContent =
+                    "Actualización pendiente. Cierra y vuelve a abrir.";
+                return;
+            }
+            $("version").textContent = "Versión " + nombres[nombres.length - 1].split("-").pop();
+            const cache = await caches.open(nombres[nombres.length - 1]);
+            const base = new URL("./modelo_web/campus/", location.href);
+            const archivos = [
+                "./index.html",
+                "./manifest.json",
+                "./icon-192.png",
+                "./icon-512.png",
+                "./libs/tf.min.js",
+                "./modelo_web/campus/classes.json"
+            ];
+            for (const n of MODELOS_ENS) {
+                const rm = await cache.match(new URL(n + "/model.json", base).href);
+                if (!rm) throw new Error("Modelo no almacenado");
+                const json = await rm.json();
+                archivos.push(new URL(n + "/model.json", base).href);
+                json.weightsManifest.forEach(g => g.paths.forEach(p => archivos.push(new URL(n + "/" + p, base).href)));
+            }
+            const resultados = await Promise.all(archivos.map(a => cache.match(a)));
+
+            if (
+                !resultados.every(r => r && r.ok) ||
+                !navigator.serviceWorker.controller
+            ) {
+                throw new Error(
+                    "Cierra y vuelve a abrir para completar la instalación"
+                );
+            }
+
+            $("estadoOffline").textContent =
+                "✓ Archivos guardados para uso sin Internet";
+
+            $("estadoOffline").classList.remove("error");
+
+        } catch (e) {
+
+            $("estadoOffline").textContent =
+                "Offline pendiente: " + e.message;
+
+            $("estadoOffline").classList.add("error");
+        }
+    }
+
+    if ("serviceWorker" in navigator) {
+
+        navigator.serviceWorker.addEventListener(
+            "controllerchange",
+            () => prepararOffline()
+        );
+    }
+
+    // =====================================
+    // 15. INSTALACION PWA
+    // =====================================
+
+    function comprobarInstalacion() {
+
+        if (
+            matchMedia("(display-mode: standalone)").matches ||
+            navigator.standalone === true
+        ) {
+
+            $("instrucciones").innerHTML =
+                "<strong>✓ CaminoSeguro está instalado</strong>" +
+                "<br>Abre la aplicación desde la pantalla de inicio.";
+
+            $("instalar").style.display = "none";
+        }
+    }
+
+    window.addEventListener("beforeinstallprompt", e => {
+
+        e.preventDefault();
+
+        eventoInstalacion = e;
+
+        $("instalar").style.display = "block";
+    });
+
+    $("instalar").addEventListener("click", async () => {
+
+        if (!eventoInstalacion) return;
+
+        await eventoInstalacion.prompt();
+
+        eventoInstalacion = null;
+
+        $("instalar").style.display = "none";
+    });
+
+    window.addEventListener(
+        "appinstalled",
+        comprobarInstalacion
+    );
+
+    // =====================================
+    // 16. EVENTOS
+    // =====================================
+
+    $("iniciar").onclick = () => {
+        // el permiso del sensor (iOS) exige un gesto del usuario: se pide aqui, en paralelo con la camara y con tiempo limite
+        promesaSensor = sensorActivado ? Promise.resolve() : Promise.race([
+            activarSensor().catch(() => {}),
+            new Promise(r => setTimeout(r, 10000))
+        ]);
+        iniciarCamara();
+    };
+i
+    $("detener").onclick = detenerCamara;
+
+    $("activarZonas").onchange = actualizarModoZonas;
+
+    $("activarSensor").onclick = activarSensor;
+
+    $("calibrar").onclick = comenzarCalibracion;
+
+    $("medir").onclick = comenzarMedicion;
+
+    $("reiniciarCalibracion").onclick = () => {
+
+        invalidarCalibracion("Cámara sin calibrar");
+    };
+
+    ["altura","distanciaReal","fov"].forEach(id => {
+
+        $(id).addEventListener("input", () => {
+
+            invalidarCalibracion(
+                "Cambió la configuración. Calibra nuevamente."
+            );
+        });
+    });
+
+    $("voz").onclick = () => {
+
+        vozActivada = !vozActivada;
+
+        $("voz").textContent = vozActivada
+            ? "🔊 Voz activada"
+            : "🔇 Voz desactivada";
+
+        $("voz").setAttribute(
+            "aria-pressed",
+            String(vozActivada)
+        );
+
+        if (vozActivada) {
+
+            hablar("Voz activada");
+
+        } else if ("speechSynthesis" in window) {
+
+            speechSynthesis.cancel();
+        }
+    };
+
+    $("probarVoz").onclick = () => {
+
+        hablar(
+            "Hola. Soy CaminoSeguro. " +
+            "El sistema de voz está funcionando.",
+            true
+        );
+    };
+
+    window.addEventListener("online", actualizarConexion);
+
+    window.addEventListener("offline", actualizarConexion);
+
+    window.addEventListener("pagehide", () => {
+
+        if (activo || iniciando) detenerCamara();
+    });
+
+    document.addEventListener("visibilitychange", () => {
+
+        if (document.hidden && (activo || iniciando)) {
+
+            detenerCamara();
+        }
+    });
+
+    // =====================================
+    // 17. INICIO
+    // =====================================
+
+    crearBarras();
+    crearZonas();
+    actualizarConexion();
+    comprobarInstalacion();
+    cargarModelo();
+    prepararOffline();
+
+</script>
+
+</body>
+</html>

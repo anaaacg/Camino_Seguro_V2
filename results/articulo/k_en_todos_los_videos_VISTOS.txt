@@ -1,0 +1,14 @@
+frames 254 [ 8 42 69 30 66 39] clips 69
+experimento_15/k_s1          BA=0.943 [0.86-0.98] acc=0.933 F1=0.927 peligro->libre=0.022 acc_clip=0.942
+experimento_15/k_s2          BA=0.935 [0.85-0.98] acc=0.921 F1=0.914 peligro->libre=0.017 acc_clip=0.884
+experimento_15/k_s3          BA=0.917 [0.83-0.97] acc=0.886 F1=0.876 peligro->libre=0.006 acc_clip=0.899
+experimento_15/k_s4          BA=0.952 [0.89-0.98] acc=0.937 F1=0.945 peligro->libre=0.000 acc_clip=0.928
+experimento_15/k_s5          BA=0.940 [0.81-0.97] acc=0.929 F1=0.925 peligro->libre=0.044 acc_clip=0.928
+ENSEMBLE                     BA=0.956 [0.87-0.99] acc=0.941 F1=0.935 peligro->libre=0.011 acc_clip=0.942
+['calle', 'desnivel', 'escalera_baja', 'escalera_sube', 'libre', 'obstaculo']
+[[ 8  0  0  0  0  0]
+ [ 2 39  0  0  1  0]
+ [ 0  0 68  0  1  0]
+ [ 0  0  0 30  0  0]
+ [ 0  7  0  0 56  3]
+ [ 0  1  0  0  0 38]]

@@ -1,0 +1,4 @@
+actual app: tercios, estirados     libre: zonas libre 0.23 | peligro: alguna zona avisa 1.00, zonas 'libre' 0.04
+tercios, letterbox                 libre: zonas libre 0.02 | peligro: alguna zona avisa 1.00, zonas 'libre' 0.02
+ventanas anchas inferiores, estir. libre: zonas libre 0.06 | peligro: alguna zona avisa 0.98, zonas 'libre' 0.09
+ventanas anchas inferiores, letterbox libre: zonas libre 0.06 | peligro: alguna zona avisa 0.98, zonas 'libre' 0.10
